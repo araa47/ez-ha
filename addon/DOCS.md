@@ -36,14 +36,14 @@ To give Claude SSH access to the HA host:
 
 1. Install the **SSH & Web Terminal** addon (or enable SSH on your host)
 2. Set `ssh_host` in this addon's configuration to your HA host IP
-3. Restart this addon — an SSH key pair is auto-generated at `/config/.ssh/id_ed25519`
+3. Restart this addon — an SSH key pair is auto-generated at `/data/.ssh/id_ed25519` and its public key is printed in the addon startup logs
 4. Copy the public key into the SSH addon's authorized keys:
    - Open the **SSH & Web Terminal** addon configuration
-   - Paste the contents of `/config/.ssh/id_ed25519.pub` into the `authorized_keys` list
+   - Paste the public key from this addon's logs (or `cat /data/.ssh/id_ed25519.pub` in the terminal) into the `authorized_keys` list
    - Restart the SSH addon
 5. The `ssh-ha` alias will now be available in the terminal
 
-> **Note:** The generated key is persisted in `/config/.ssh/` so it survives addon restarts. You can also place your own key there instead.
+> **Note:** The generated key is persisted in addon-private `/data/.ssh/` so it survives addon restarts without living inside `/config/`. Existing keys in `/config/.ssh/id_ed25519` are migrated automatically on upgrade.
 
 ## ExpressVPN (optional)
 

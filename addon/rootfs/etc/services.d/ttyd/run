@@ -1,11 +1,31 @@
 #!/usr/bin/with-contenv bashio
-# Start ttyd → zsh in tmux session on the ingress port
+# Start ttyd bound strictly to loopback and expose Ingress port via allowlist proxy
 # shellcheck disable=SC1091
 . /etc/profile.d/ha-env.sh
 
-exec ttyd \
-    -p 8099 \
+ttyd \
+    -i 127.0.0.1 \
+    -p 18099 \
     -t fontSize=14 \
     -t 'theme={"background":"#1e1e2e","foreground":"#cdd6f4","cursor":"#f5e0dc","selectionBackground":"#585b70","black":"#45475a","red":"#f38ba8","green":"#a6e3a1","yellow":"#f9e2af","blue":"#89b4fa","magenta":"#f5c2e7","cyan":"#94e2d5","white":"#bac2de"}' \
     -W \
-    tmux new-session -A -s main -c /root "exec zsh"
+    tmux new-session -A -s main -c /root "exec zsh" &
+ttyd_pid=$!
+
+python3 /usr/local/bin/ingress-proxy.py &
+proxy_pid=$!
+
+stopping=0
+cleanup() {
+    stopping=1
+    kill "$ttyd_pid" "$proxy_pid" 2>/dev/null || true
+    wait "$ttyd_pid" "$proxy_pid" 2>/dev/null || true
+}
+trap 'cleanup; exit 0' TERM INT
+
+wait -n "$ttyd_pid" "$proxy_pid" || true
+if [ "$stopping" -eq 0 ]; then
+    bashio::log.warning "ttyd or ingress-proxy exited unexpectedly — restarting service"
+    cleanup
+    exit 1
+fi

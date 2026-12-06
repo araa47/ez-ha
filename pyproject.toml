@@ -1,12 +1,14 @@
 [project]
 name = "ez-ha"
 version = "0.1.0"
-description = "Python UV Boilerplate contains all the boilerplate you need to create a Python repo"
+description = "Home Assistant AI agent CLI skill and HAOS add-on"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
     "homeassistant-api>=6.1.0",
+    "niquests[socks]>=3.0",
     "python-dotenv>=1.2.4",
+    "rich>=13.0",
     "typer>=0.27.3",
 ]
 

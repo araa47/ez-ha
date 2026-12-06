@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.0.10
+
+- **Security:** Bind `ttyd` strictly to loopback (`127.0.0.1:18099`) behind a local Supervisor Ingress allowlist TCP proxy on port `8099` (`172.30.32.2` and loopback only)
+- **Security:** Shell-quote all exported environment values in `/etc/profile.d/ha-env.sh` (`chmod 600`) and validate `ssh_port`
+- **Security:** Store and migrate generated SSH keys in addon-private `/data/.ssh/` instead of `/config/.ssh/`, and use `StrictHostKeyChecking=accept-new` with persistent `known_hosts`
+- **Security:** Mask `anthropic_api_key`, `ha_password`, and `expressvpn_password` as `password?` in addon schema and reject `expressvpn_config` path traversal
+- **Fix:** Escape template and URL parameters in `ha` CLI (`areas` and `history`) and declare `niquests[socks]` and `rich` dependencies
+
 ## 0.0.9
 
 - **New:** zsh as default shell with starship prompt, eza, fzf, syntax highlighting, autosuggestions, and history substring search
