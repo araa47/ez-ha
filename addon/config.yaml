@@ -1,6 +1,6 @@
 ---
 name: ez-ha
-version: 0.0.9
+version: 0.0.10
 slug: ez-ha-agent
 description: AI coding agent with Claude Code — edit HA configs, debug automations, and test dashboards
 url: https://github.com/araa47/ez-ha
@@ -39,13 +39,13 @@ options:
     expressvpn_password: ''
     expressvpn_config: ''
 schema:
-    anthropic_api_key: str?
+    anthropic_api_key: password?
     ha_username: str?
-    ha_password: str?
+    ha_password: password?
     ssh_host: str?
     ssh_port: port?
     ssh_username: str?
     expressvpn_enabled: bool?
     expressvpn_username: str?
-    expressvpn_password: str?
+    expressvpn_password: password?
     expressvpn_config: str?

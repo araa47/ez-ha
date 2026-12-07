@@ -3,9 +3,10 @@
 # requires-python = ">=3.12"
 # dependencies = [
 #   "HomeAssistant-API>=6.1.0",
-#   "python-dotenv>=1.2.4",
-#   "typer>=0.27.3",
 #   "niquests[socks]>=3.0",
+#   "python-dotenv>=1.2.4",
+#   "rich>=13.0",
+#   "typer>=0.27.3",
 # ]
 # ///
 """Home Assistant CLI — agent-friendly, compact by default.
@@ -568,7 +569,10 @@ def areas() -> None:
         out([], verbose=v)
         return
     area_ids = [a.strip() for a in ids_raw.strip().split("\n") if a.strip()]
-    parts = [f"{aid}|{{{{ area_name('{aid}') }}}}" for aid in area_ids]
+    parts = [
+        f"{{{{ {json.dumps(aid)} }}}}|{{{{ area_name({json.dumps(aid)}) }}}}"
+        for aid in area_ids
+    ]
     names_raw = _rest(
         base_url,
         token,
@@ -592,12 +596,14 @@ def history(
     hours: int = typer.Option(24, "--hours", help="Look-back window in hours"),
 ) -> None:
     """Last N state changes for an entity."""
+    import urllib.parse
     from datetime import datetime, timedelta, timezone
 
     base_url, token = load_config()
     start = datetime.now(timezone.utc) - timedelta(hours=hours)
     ts = start.strftime("%Y-%m-%dT%H:%M:%S+00:00")
-    path = f"/api/history/period/{ts}?filter_entity_id={entity_id}&minimal_response&no_attributes"
+    encoded_entity_id = urllib.parse.quote(entity_id, safe="")
+    path = f"/api/history/period/{ts}?filter_entity_id={encoded_entity_id}&minimal_response&no_attributes"
     data = _rest(base_url, token, "GET", path)
     v = _st.verbose
     if not data or not isinstance(data, list) or not data[0]:

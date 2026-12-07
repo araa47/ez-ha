@@ -47,7 +47,7 @@ RUN apk add --no-cache \
     # Python deps for ha skill — install via pip then remove pip
     && apk add --no-cache --virtual .pip py3-pip \
     && pip3 install --no-cache-dir --no-compile --break-system-packages \
-       homeassistant-api python-dotenv typer \
+       homeassistant-api "niquests[socks]" python-dotenv rich typer \
     && apk del .pip \
     # Download skill scripts
     && curl -fsSL \
@@ -70,9 +70,13 @@ COPY rootfs/ /
 
 # Ensure all scripts are executable
 RUN chmod +x \
+    /etc/cont-init.d/00-setup.sh \
     /etc/cont-init.d/01-vpn-setup.sh \
     /etc/services.d/openvpn/run \
     /etc/services.d/openvpn/finish \
+    /etc/services.d/ttyd/run \
+    /etc/services.d/ttyd/finish \
+    /usr/local/bin/ingress-proxy.py \
     /usr/local/bin/vpn-up.sh \
     /usr/local/bin/browser-login
 

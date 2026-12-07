@@ -15,12 +15,12 @@ Requires SSH access to the HA host. Set these env vars (or `.env` file):
 | `HA_SSH_PORT` | SSH port (default: `22`) |
 | `HA_SSH_USER` | SSH user (default: `root`) |
 
-An SSH key must be available (e.g. `~/.ssh/id_ed25519` or `~/.ssh/id_rsa`).
+An SSH key must be available (e.g. `/data/.ssh/id_ed25519` inside the ez-ha addon, or `~/.ssh/id_ed25519` / `~/.ssh/id_rsa` locally).
 
 ## Quick connect
 
 ```bash
-ssh -o StrictHostKeyChecking=no -p ${HA_SSH_PORT:-22} ${HA_SSH_USER:-root}@${HA_SSH_HOST}
+ssh -i /data/.ssh/id_ed25519 -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile=/data/.ssh/known_hosts -p "${HA_SSH_PORT:-22}" -- "${HA_SSH_USER:-root}@${HA_SSH_HOST}"
 ```
 
 Inside the ez-ha addon the alias `ssh-ha` does this automatically.
